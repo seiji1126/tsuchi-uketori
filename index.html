@@ -9,8 +9,11 @@ if(!('serviceWorker'in navigator&&'PushManager'in window)){say('このブラウ�
 $('b').onclick=async()=>{try{
  if(await Notification.requestPermission()!=='granted')return say('通知が許可されていません。Chrome の設定で、このページの通知を許可してください。');
  await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready;
- const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(KEY)});
- $('c').value=JSON.stringify(s);$('k').hidden=false;$('b').hidden=true;say('準備できました。下のコードをコピーしてください。')
+ await(await r.pushManager.getSubscription())?.unsubscribe();                 // 前の登録が切れていることがあるので、必ず新しく作る
+ const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(KEY)});
+ await r.showNotification('この端末での試し',{body:'これが見えれば、このスマホの設定は大丈夫です',data:{url:'https://store.shopping.yahoo.co.jp/janpara/'},vibrate:[200,100,200]});
+ $('c').value=JSON.stringify({...s.toJSON(),mite:{ua:navigator.userAgent,kyoka:Notification.permission,gamen:matchMedia('(display-mode: browser)').matches}});
+ $('k').hidden=false;$('b').textContent='登録し直す';say('いま「この端末での試し」という通知が出ましたか？ 出ていれば、下のコードをコピーしてください。出ていなければ、スマホの設定 → アプリ → Chrome → 通知 をオンにして、「登録し直す」を押してください。')
 }catch(e){say('うまくいきませんでした：'+e.message)}};
 $('p').onclick=async()=>{try{await navigator.clipboard.writeText($('c').value);$('p').textContent='コピーしました'}catch{$('c').select()}};
 </script></body></html>
