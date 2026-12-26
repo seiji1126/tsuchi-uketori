@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>通知の受け取り</title>
+<style>:root{color-scheme:light dark}body{font:17px/1.7 system-ui,sans-serif;max-width:480px;margin:0 auto;padding:32px 20px}h1{font-size:22px}button{font:inherit;font-weight:600;width:100%;min-height:52px;border:0;border-radius:26px;background:#1a5fd0;color:#fff;margin:12px 0}textarea{width:100%;box-sizing:border-box;height:120px;font:13px monospace}</style></head>
+<body><h1>通知の受け取り</h1><p id="t">ボタンを押し、通知を「許可」してください。</p><button id="b">通知を受け取る</button><div id="k" hidden><textarea id="c" readonly></textarea><button id="p">コードをコピー</button><p>コピーした物を、Claude の会話に貼ってください。</p></div>
+<script>
+const KEY='BDqUKlOR6AmW11oRdhUdUFLJP4elMjP-n8VUM-u-t3MCrOFRizQTkgxDed7ZIQ5tjhqsyWC3pqiPJCgjb5eDuC0',$=i=>document.getElementById(i),say=t=>$('t').textContent=t;
+const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+if(!('serviceWorker'in navigator&&'PushManager'in window)){say('このブラウザでは受け取れません。Chrome で開いてください。');$('b').hidden=true}
+$('b').onclick=async()=>{try{
+ if(await Notification.requestPermission()!=='granted')return say('通知が許可されていません。Chrome の設定で、このページの通知を許可してください。');
+ await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready;
+ const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(KEY)});
+ $('c').value=JSON.stringify(s);$('k').hidden=false;$('b').hidden=true;say('準備できました。下のコードをコピーしてください。')
+}catch(e){say('うまくいきませんでした：'+e.message)}};
+$('p').onclick=async()=>{try{await navigator.clipboard.writeText($('c').value);$('p').textContent='コピーしました'}catch{$('c').select()}};
+</script></body></html>
