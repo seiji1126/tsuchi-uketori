@@ -1,17 +1,93 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>急ぎの品</title>
-<style>:root{color-scheme:light dark;--s:#666;--l:#ddd;--g:#0a7d3b}@media(prefers-color-scheme:dark){:root{--s:#a3a3a8;--l:#333;--g:#4ccf86}}body{font:16px/1.6 system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px 20px 110px}h1{font-size:19px;line-height:1.45;margin:0 0 14px}#r{font-size:34px;font-weight:700;color:var(--g);line-height:1.2}.s{color:var(--s);font-size:14px;margin:4px 0 0}h2{font-size:15px;margin:24px 0 4px}ul{list-style:none;margin:0;padding:0}li{padding:9px 0;border-top:1px solid var(--l);font-size:14px;color:var(--s)}li b{display:inline-block;min-width:84px;color:CanvasText;font-size:15px}
-#m{position:fixed;left:0;right:0;bottom:0;background:Canvas;border-top:1px solid var(--l);padding:14px 20px 22px}#m div{display:flex;gap:10px;max-width:480px;margin:0 auto}#j{white-space:pre-line}li a{color:inherit;text-decoration:underline;text-underline-offset:3px}li a b{text-decoration:none}#m a{flex:1;font-size:15px;min-height:54px;display:flex;align-items:center;justify-content:center;border-radius:27px;border:1px solid var(--l);color:inherit;text-decoration:none;font-weight:600}#m a:last-child{flex:1.5;background:#1a5fd0;border-color:#1a5fd0;color:#fff}</style></head>
-<body><h1 id="n"></h1><div id="r"></div><p class="s" id="k"></p><p id="j"></p><h2 id="h">根拠の成約</h2><ul id="c"></ul><div id="m"><div id="b"></div></div>
-<script>
-const $=i=>document.getElementById(i),APP={'store.shopping.yahoo.co.jp':'jp.co.yahoo.android.yshopping','wowma.jp':'jp.wowma.app','item.rakuten.co.jp':'jp.co.rakuten.android'};
-const add=(p,t,x)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
-try{
- const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'),d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
- $('n').textContent=d.n;$('r').textContent=d.r;$('k').textContent=d.k;$('j').textContent=d.j;
- for(const [p,t,u] of d.c){const l=add($('c'),'li',''),ok=/^https:\/\/(jp\.mercari\.com|paypayfleamarket\.yahoo\.co\.jp|auctions\.yahoo\.co\.jp)\//.test(u||''),a=ok?add(l,'a',''):l;if(ok)a.href=u;add(a,'b',p);a.append(t)}
- if(!d.c.length)$('h').hidden=true;if(/^(-|見送り|相場なし)/.test(d.r))$('r').style.color='var(--s)'
- for(const [t,u] of d.b){const x=new URL(u);if(x.protocol!=='https:'||!APP[x.host])continue;const a=add($('b'),'a',t);
-  a.href=/Android/.test(navigator.userAgent)?`intent://${x.host}${x.pathname}${x.search}#Intent;scheme=https;package=${APP[x.host]};S.browser_fallback_url=${encodeURIComponent(u)};end`:u}      // アプリが無ければ、普通のページが開く
-}catch{$('n').textContent='この通知の中身を読めませんでした'}
-</script></body></html>
+<style>
+/* 通知を押すと開くページ。見た目は「仕入れ見張り」（gamen_page/index.html）にそろえる。色・店の札・状態の並べ方は、あちらの物をそのまま写した。
+   太字は 700 だけ：スマホの日本語は 600 だと細く出る */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#98989d);--line:light-dark(#e5e5ea,#2c2c2e);--band:light-dark(#f2f2f7,#1c1c1e);--fill:light-dark(#e6e6eb,#2c2c2e);--bar:light-dark(#fffffff0,#111111f0);--go:#0b62d6;--wait:#ffc531;--got:light-dark(#0b58c4,#6cb0ff);--waitt:light-dark(#865800,#ffc531);--minus:light-dark(#c9142c,#ff6f6b);--newt:light-dark(#6a2fdb,#c0a5ff)}
+.sh{--c:var(--ink);--f:var(--fill);--e:transparent}.sh-y{--c:#f03;--f:#fff;--e:light-dark(#d1d1d6,transparent)}.sh-a{--c:#fff;--f:#eb5505}.sh-r{--c:#fff;--f:#ff008c}
+.sh{font-weight:700!important;color:var(--c)!important;background:var(--f)!important;box-shadow:inset 0 0 0 1px var(--e)}span.sh{display:inline-block;font-size:12px;line-height:18px;font-weight:700;padding:0 8px;border-radius:9px;white-space:nowrap}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:520px;padding:0 16px calc(100px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}ul{list-style:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid var(--got);outline-offset:2px}
+.s{color:var(--sub);font-size:14px;line-height:21px}
+[hidden]{display:none!important}.r{color:var(--minus)}.b{color:var(--got)}.y{color:var(--waitt)}.v{color:var(--newt)}
+#nav{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 8px;background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px}#nav p{text-align:center;line-height:19px;font-size:13px;color:var(--sub)}#nav p b{display:block;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nav button{min-height:44px;padding:0 12px;border-radius:22px;font-size:14px;font-weight:700;color:var(--got);white-space:nowrap}#nav button:disabled{color:var(--sub);opacity:.5;cursor:default}
+.seg{display:flex;gap:4px;background:var(--band);border-radius:14px;padding:4px}.seg button{flex:1;min-height:44px;border-radius:11px;font-size:14px;color:var(--sub)}.seg [aria-pressed=true]{background:var(--fill);color:var(--ink);font-weight:700}
+.top{display:flex;align-items:center;gap:8px;padding-top:20px}.top span{white-space:nowrap;font-size:13px;line-height:20px;font-weight:700;padding:3px 11px;border-radius:13px;background:var(--fill)}.top .e{margin-inline-start:auto;background:var(--fill)}.seg{margin-top:12px}.sei li>div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 8px;padding:10px 0;min-height:44px;font-size:14px;line-height:20px}.memo{padding-bottom:16px}.memo h4,.sei h3{margin:14px 0 6px;font-size:14px}.hyo>button{width:100%;margin-top:8px}.fu span{white-space:normal!important}.fu:empty{display:none}.han p{margin-top:10px}.nedan .sm{font-size:19px;line-height:27px}.ken{margin-top:10px}#hito{white-space:pre-line}
+h1{font-size:22px;line-height:29px;margin-top:12px}
+.kin{border-radius:20px;padding:14px 16px 16px;margin-top:16px;background:var(--band)}
+.kin>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--c)}.kin b{font-size:38px;line-height:46px;letter-spacing:-.01em}.kin i{font-style:normal;font-size:22px;font-weight:700}
+.nedan{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.nedan b{display:block;font-size:24px;line-height:31px}
+.haba{margin-top:20px}.ji{position:relative;height:38px}.ji::before{content:'';position:absolute;inset:16px 0 auto;height:6px;border-radius:3px;background:var(--fill)}.ji i{position:absolute;top:16px;height:6px;border-radius:3px;background:var(--c)}.ji u{position:absolute;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--c);border:3px solid var(--bg)}.ji s{position:absolute;top:5px;width:3px;height:28px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+
+.han{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}h2{font-size:20px;line-height:28px}
+.fu{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.fu span{font-size:14px;line-height:20px;padding:4px 11px;border-radius:14px;background:var(--fill);white-space:nowrap}.fu .w{background:none;box-shadow:inset 0 0 0 1px var(--waitt)}
+dl{margin-top:18px;border-top:1px solid var(--line)}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}dt{color:var(--sub);flex:none}dd{text-align:end}dd a{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+details{border-bottom:1px solid var(--line)}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-weight:700}summary::-webkit-details-marker{display:none}summary span{font-weight:400}summary::after{content:'';width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-inline:0 4px}[open]>summary::after{transform:rotate(225deg)}summary span{margin-inline-start:auto}
+.sei li{border-top:1px solid var(--line)}.sei li>a{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 8px;padding:10px 0;min-height:44px;font-size:14px;line-height:20px}.sei b{font-size:15px}.sei em{font-style:normal;color:var(--sub);display:block}.sei .x b{color:var(--sub);text-decoration:line-through}.sei h3{font-size:14px;margin:14px 0 6px}details p{padding-bottom:14px}
+.hyo{margin-top:24px}.hyo div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hyo button{padding:0 6px;min-height:48px;border-radius:24px;background:var(--fill);font-size:15px;font-weight:700}.hyo [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.j li{position:relative;padding:3px 0 3px 18px;line-height:23px;font-size:15px}.j li::before{content:'';position:absolute;left:3px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--sub)}.j .y::before{background:var(--waitt)}
+#m{position:fixed;inset:auto 0 0;background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:12px 16px max(16px,env(safe-area-inset-bottom,0px))}#b{display:flex;gap:8px;max-width:488px;margin:0 auto}#b a{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:26px;font-size:15px;white-space:nowrap}#b a:last-child{flex:2;font-size:17px}#b small{font-size:inherit;margin-left:.35em}#b a:not(:last-child){flex-direction:column;line-height:19px}#b a:not(:last-child) small{font-size:12px;line-height:15px;margin:0}
+</style></head>
+<body><nav id="nav" aria-label="前の品・次の品" hidden></nav><main id="v"></main><div id="m" hidden><div id="b"></div></div>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),APP={'store.shopping.yahoo.co.jp':'jp.co.yahoo.android.yshopping','wowma.jp':'jp.wowma.app','item.rakuten.co.jp':'jp.co.rakuten.android'};
+const LAB='状態|付属品|OS|利用制限|キーボード配列|バッテリー容量|最大容量|バッテリー充放電回数|バッテリー表示|ヘルス値|健康状態|電源投入回数|起動回数|起動時間|使用時間|メーカー|型番|本体型番|モデル|カラー|購入日表示';
+const cut=(t,re)=>{const o=[];let n=0,w='';for(const c of t){if('（(［['.includes(c))n++;else if('）)］]'.includes(c))n=Math.max(0,n-1);if(!n&&re.test(c)){o.push(w);w=''}else w+=c}return[...o,w].map(v=>v.trim().replace(/^[・\s]+/,'')).filter(Boolean)};
+const seiri=m=>{const r={jo:[],fu:[],num:[],chu:[]},P=String(m||'').split(new RegExp(`(?:^|[\\s。/／、])(${LAB})\\s*[：:]\\s*`)),
+  j=t=>cut(t.replace(/(ます|です|せん)\s+/g,'$1。'),/。/).flatMap(b=>/(ありません|(キズ|傷|スレ|使用感)(なし|無し)|良好(です)?|問題ない)$/.test(b)?[b]:cut(b,/、/)).map(v=>v.replace(/(が|も)(あります|ございます|見られます)$|(で|が)ございます$|です$/,'').trim()).filter(Boolean);
+ const kome=t=>{const[a,...b]=cut('¦'+t,/※/);for(const v of b){const w=v.replace(/[。\s]+$/,'');if(w)(/欠品|付属(し|いた)|別売|つき$|付き$/.test(w)?r.fu:r.chu).push(w)}return a.replace(/[¦★◆■＊]+/g,' ').trim()};
+ const f=kome(P[0]);if(f)r.jo.push(...j(f));
+ for(let i=1;i<P.length;i+=2){const k=P[i],v=kome(P[i+1]||'');if(!v)continue;if(k==='状態')r.jo.push(...j(v));else if(k==='付属品')r.fu.unshift(...cut(v,/[、。]/).map(w=>w.replace(/^が付属(します)?$|(が|も)付属(します)?$/,'')).filter(Boolean));else r.num.push([k,v.replace(/[。\s]+$/,'')])}
+ return r};
+const ki=v=>/割れ|欠損|ヒビ|潰れ|つぶれ|破れ|ムラ|多数|大きな|摩耗|不良|欠品|欠け|浮き|焼け|写り込|映り込|破損|不具合|故障|難|異音|歪|曲が|劣化|打痕|凹|へこ|膨張|変色|剥が|はがれ|こもり|混入|サビ|錆|汚れ|注意|異常|[×✕△]/.test(v)&&!/(なし|無し|ありません|正常|良好)(です)?$/.test(v);
+const shc=s=>'sh'+({'Yahoo!':' sh-y',au:' sh-a',楽天:' sh-r'}[s]||''),HOST={'store.shopping.yahoo.co.jp':'Yahoo!','wowma.jp':'au','item.rakuten.co.jp':'楽天'};
+const F=n=>Math.abs(n).toLocaleString('ja-JP')+'円',P=n=>(n<0?'−':'+')+F(n),num=s=>+String(s).replace(/[,円+]/g,'').replace('−','-');
+const J=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),NA={s:'速報',a:'音なし',k:'確認後'};
+const yomu=u=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(u.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+// 1通ぶんを、出す形にする。z（スマホに残した足し物）が無くても、リンクの中身だけで出せる
+const hiraku=(u,z={})=>{const d=yomu(u),L=String(d.j).split('\n'),i=L.findIndex(l=>/^\S+ [\d,]+円・/.test(l)),g=i<0?null:L[i].match(/^(\S+) ([\d,]+円)・(.*?)(?:　相場 ([\d,]+円))?$/),q=String(d.r).match(/^(.*?)\s*([+-][\d,]+円)$/);
+ let ato=i<0?[]:L.slice(i+1);const m=ato[0]?.match(/^(.+?) (?:☎(0[\d-]{9,12})|（電話番号は未確認）)(?:（(.*?)）)?(?:・店頭予想 (.*))?$/)||ato[0]?.match(/^(.+?)(（電話番号は未確認）)(?:（(.*?)）)?(?:・店頭予想 (.*))?$/);if(m)ato=ato.slice(1);
+ return{u,z,d,w:z.w||(/^私が/.test(d.k)?'k':/^音なし/.test(d.k)?'a':'s'),hito:(i<0?L:L.slice(0,i)).join('\n').trim(),mise:g?.[1],cond:g?.[3]?.replace(/^中古・(?=ランク)/,''),p:z.p||(g?num(g[2]):0),e:z.e||(g?.[4]?num(g[4]):0),l:z.l??(q&&!/上振れ/.test(q[1])?num(q[2]):null),q,tel:m&&{n:m[1],no:/^0/.test(m[2]||'')?m[2]:'',h:m[3],y:m[4]},memo:ato.join('\n').trim()}};
+let G=[],cur=0,w='k',hy={};const op={};try{hy=JSON.parse(localStorage.hyoka||'{}')}catch{}
+// スマホに残した品を読み、品ごとにまとめる（新しい順）。今開いた品が無ければ、それだけで1品とする
+async function atsumeru(){const M=new Map(),u=location.hash.slice(1);
+ try{const c=await caches.open('hin');for(const r of await Promise.all((await c.keys()).map(async k=>(await c.match(k)).json())))try{const v=hiraku(r.u,r.z);if(!M.has(r.t))M.set(r.t,{t:r.t,a:r.z.a||r.o/1e3,v:{}});M.get(r.t).v[v.w]=v}catch{}}catch{}
+ const a=[...M.values()];if(!a.some(g=>Object.values(g.v).some(v=>v.u===u))){const v=hiraku(u);a.push({t:v.d.b?.[0]?.[1]||u,a:1e12,v:{[v.w]:v}})}
+ return a.sort((x,y)=>y.a-x.a)}
+const saishin=g=>['k','s','a'].find(k=>g.v[k]);
+const tagu=r=>{const y=[...r.fu,...r.jo].filter(v=>(ki(v)||v==='本体のみ'||/ません$/.test(v))&&v.length<27),n=[];for(const[k,v]of r.num){const m=/バッテリー容量|最大容量/.test(k)&&v.match(/(\d+)\s*[%％]/);if(m)(+m[1]<80?y:n).push(`電池${m[1]}%`);else if(ki(v)&&v.length<14)y.push(`${k} ${v}`)}if(r.fu.some(v=>v!=='本体のみ'&&!/欠品|ません/.test(v)))n.push('付属品あり');return[[...new Set(y)].slice(0,6),n]};
+function draw(){const g=G[cur],x=g.v[w]||g.v[w=saishin(g)],z=x.z,d=x.d,k=x.w,l=x.l,neg=l<0||d.r==='見送り',h=z.h,nm=z.n?.[0]||d.n,r=seiri(x.memo),[y,n]=tagu(r),iro=v=>v<0?'r':v<1000?'':'b',col=`--c:var(--${neg?'minus':l<1000?'ink':'got'})`,tel=x.tel||(neg?null:(g.v.s||g.v.a)?.tel);
+ const ks=['s','a','k'].filter(v=>g.v[v]),kaku=v=>v.l==null?'':'　'+P(v.l);
+ $('nav').hidden=G.length<2;$('nav').innerHTML=`<button data-h="${cur+1}"${cur+1<G.length?'':' disabled'}>‹ 前の品</button><p><b>${E(nm)}</b>${g.a<1e12?J.format(g.a*1e3)+'・':''}${cur+1}/${G.length}</p><button data-h="${cur-1}"${cur?'':' disabled'}>次の品 ›</button>`;
+ let han='';if(k==='k'&&(l!=null||neg)){han=`<h2>${neg?'見送り':l<1000?'利益わずか':(h&&h[6]>2?h[7]*2>=h[6]:l>=3000)?'買ってよさそう':'値段しだい'}</h2>`}
+ else han=`<h2>${k==='a'?E(x.q?x.q[1]:d.r)||'参考':k==='s'?'まだ確認前':E(d.r)}</h2>`;
+ const bun=x.hito||z.y||'';let ji='';
+ if(h&&x.p){const A=[h[0],h[3],x.p,x.e||x.p],a=Math.min(...A),b=Math.max(...A),m=(b-a||1)*.06,pos=v=>((v-a+m)/(b-a+2*m)*100).toFixed(1)+'%';ji=`<div class="haba" style="${col}"><div class="ji" role="img" aria-label="仕入れ${F(x.p)}、成約は${F(h[0])}から${F(h[3])}"><i style="left:${pos(h[0])};right:calc(100% - ${pos(h[3])})"></i><u style="left:${pos(x.e)}"></u><s style="left:${pos(x.p)}"></s></div><p class="s">縦の線が仕入れ、丸が売値の見込み</p><div class="nedan">${[['一番安い成約',0],['一番高い成約',3]].map(([t,i])=>`<div><span class="s">${t}</span><b class="sm">${F(h[i])}</b><span class="s">${E(h[i+2])}　</span><span class="${iro(h[i+1])}">${P(h[i+1])}</span></div>`).join('')}</div><p class="s ken">使った成約${h[6]}件のうち${h[7]}件は、この仕入れ値で黒字</p></div>`}
+ const row=(a,b)=>b?`<div><dt>${a}</dt><dd>${b}</dd></div>`:'',det=(i,t,s,b)=>b?`<details data-k="${i}"${op[i]?' open':''}><summary>${t}${s?`<span class="s">${s}</span>`:''}</summary>${b}</details>`:'';
+ const sei=d.c.map(([p,t,u])=>{const ok=/^https:\/\/(jp\.mercari\.com|paypayfleamarket\.yahoo\.co\.jp|auctions\.yahoo\.co\.jp)\//.test(u||''),b=`<b>${E(p)}</b><span>${E(t)}</span>`;return`<li>${ok?`<a href="${E(u)}">${b}</a>`:`<div>${b}</div>`}</li>`}).join(''),no=(z.x||[]).map(([p,r,t])=>`<li class="x"><div><b>${F(p)}</b><span>${r?`<em>${E(r)}</em>`:''}${E(t)}</span></div></li>`).join('');
+ const memo=x.memo&&`<div class="memo">${r.jo.length?`<h4>状態</h4><ul class="j">${r.jo.map(v=>`<li class="${ki(v)?'y':''}">${E(v)}</li>`).join('')}</ul>`:''}${r.fu.length?`<h4>付属品</h4><div class="fu">${r.fu.map(v=>`<span class="${/欠品|ません/.test(v)||v==='本体のみ'?'w':''}">${E(v)}</span>`).join('')}</div>`:''}${r.num.length?`<dl>${r.num.map(([a,v])=>row(E(a),`<span class="${ki(v)?'y':''}">${E(v)}</span>`)).join('')}</dl>`:''}${r.chu.length?`<h4>店の注意書き</h4><p class="s">${r.chu.map(E).join('<br>')}</p>`:''}</div>`;
+ const H=Object.values(hy).length;
+ $('v').innerHTML=`<div class="top">${x.mise?`<span class="${shc(x.mise)}">${E(x.mise)}</span>`:''}${x.cond?`<span class="chip${/未使用|未開封|新品/.test(x.cond)?' v':''}">${E(x.cond)}</span>`:''}${ks.length<2?`<span class="chip e">${NA[k]}</span>`:''}</div>
+ ${ks.length>1?`<div class="seg">${ks.map(v=>`<button data-w="${v}" aria-pressed="${v===k}">${NA[v]}${kaku(g.v[v])}</button>`).join('')}</div>`:''}
+ <h1 id="n">${E(nm)}</h1>${z.n&&nm!==d.n?`<p class="s">${E(z.n[1]||d.n)}</p>`:''}
+ <div class="kin" style="${col}" id="r"><p class="s">${k==='k'?'相場どおりに売れた時の利益':'機械の見込みの利益'}</p><div><b>${l==null?E(d.r):P(l)}</b>${l!=null&&x.p?`<i>${l<0?'−':''}${Math.abs(l/x.p*100).toFixed(1)}%</i>`:''}</div></div>
+ <div class="nedan">${x.p?`<div><span class="s">仕入れ</span><b>${F(x.p)}</b></div>`:''}${x.e?`<div><span class="s">売値の見込み</span><b>${F(x.e)}</b></div>`:''}</div>${ji}
+ <div class="han">${han}<div class="fu">${y.map(t=>`<span class="w">${E(t)}</span>`).join('')}${n.map(t=>`<span>${E(t)}</span>`).join('')}</div>${bun?`<p id="hito">${E(bun)}</p>`:''}${k!=='k'?`<p class="s">${E(d.k.replace(/^.*?（|）$/g,''))}</p>`:''}</div>
+ <dl>${k==='k'&&!neg&&z.g?row('利益ゼロになる仕入れ値',F(z.g)):''}${tel?row('店',`${E(tel.n)}　${tel.no?`<a class="tel" href="tel:${tel.no.replace(/-/g,'')}">${E(tel.no)}</a>`:'電話番号は未確認'}${tel.h?`<br><span class="s">営業 ${E(tel.h)}</span>`:''}`)+row('店頭予想',E(tel.y)):''}${z.a?row('見つけた時刻',J.format(z.a*1e3)):''}</dl>
+ ${det('a','根拠の成約',z.m?`${sei?`使った${d.c.length}・`:''}使わなかった${z.m}`:sei?d.c.length+'件':'',sei||no?`<div class="sei" id="c"><ul>${sei}</ul>${no?`<h3>使わなかった成約${z.m>z.x.length?`（${z.m}件のうち${z.x.length}件）`:''}</h3><ul>${no}</ul>`:''}</div>`:'')}${det('b','判断の理由','',z.y&&bun!==z.y?`<p>${E(z.y)}</p>`:'')}${det('c','店の説明文','',memo)}
+ <div class="hyo"><p class="s">この通知はどうでしたか</p><div>${['買った','見送り','鳴らさなくてよかった','こういう品は鳴らして'].map(t=>`<button data-m="${t}" aria-pressed="${hy[g.t]?.[0]===t}">${t}</button>`).join('')}</div>${H?`<p class="s">このスマホに${H}件残っています。コピーしてClaudeに貼ると、振り返りに使えます</p><button data-copy>評価をコピー</button>`:''}</div>`;
+ $('m').hidden=false;$('b').innerHTML='';for(const[t,u]of d.b){let a;try{a=new URL(u)}catch{continue}if(a.protocol!=='https:'||!APP[a.host])continue;const b=document.createElement('a');b.innerHTML=E(t).replace(/ ([\d,]+円)$/,'<small>$1</small>');b.className=shc(HOST[a.host]);$('b').append(b);
+  b.href=/Android/.test(navigator.userAgent)?`intent://${a.host}${a.pathname}${a.search}#Intent;scheme=https;package=${APP[a.host]};S.browser_fallback_url=${encodeURIComponent(u)};end`:u}}      // アプリが無ければ、普通のページが開く
+async function hajime(){try{G=await atsumeru();const u=location.hash.slice(1);cur=Math.max(0,G.findIndex(g=>Object.values(g.v).some(v=>v.u===u)));w=saishin(G[cur]);draw()}catch{$('nav').hidden=$('m').hidden=true;$('v').innerHTML='<h1>この通知の中身を読めませんでした</h1>'}}
+// 開いている間に精査の結果や新しい品が届いたら、読み直す。見ている品に精査後が加わった時だけ、そちらへ切りかえる
+async function yominaosu(){if(!G.length)return;const t=G[cur].t,mae=!!G[cur].v.k,N=await atsumeru().catch(()=>null),i=N?N.findIndex(g=>g.t===t):-1;if(i<0)return;G=N;cur=i;if(!mae&&G[i].v.k)w='k';draw()}
+try{new BroadcastChannel('hin').onmessage=yominaosu}catch{}document.addEventListener('visibilitychange',()=>document.hidden||yominaosu());addEventListener('hashchange',hajime);
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,g=G[cur];
+ if(D.h){cur=+D.h;w=saishin(G[cur]);try{history.replaceState(null,'','#'+G[cur].v[w].u)}catch{}draw();scrollTo(0,0)}
+ else if(D.w){w=D.w;draw()}
+ else if(D.m){if(hy[g.t]?.[0]===D.m)delete hy[g.t];else hy[g.t]=[D.m,Date.now(),g.v[w].d.n,g.v[w].p];try{localStorage.hyoka=JSON.stringify(hy)}catch{}draw()}
+ else if('copy'in D){const s='通知の評価\n'+Object.entries(hy).map(([t,v])=>`${J.format(v[1])} ${v[0]}｜${v[2]}｜${F(v[3])}｜${t}`).join('\n');try{await navigator.clipboard.writeText(s);b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}}});
+document.addEventListener('toggle',e=>{if(e.target.dataset?.k)op[e.target.dataset.k]=e.target.open},true);
+hajime();
+}</script></body></html>
